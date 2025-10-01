@@ -88,6 +88,10 @@ export default function App() {
     setTaskToDelete(null);
   };
 
+  // Separate todos into active and completed
+  const activeTodos = todos.filter(todo => !todo.done);
+  const completedTodos = todos.filter(todo => todo.done);
+
   return (
     <Container
       maxWidth={false}
@@ -108,7 +112,7 @@ export default function App() {
           width: { xs: "95%", sm: "85%", md: "70%" }, // responsive width
           maxWidth: "800px", // larger center box
           textAlign: "center",
-          bgcolor: "#2c2e0bff",
+          bgcolor: "#631248ff",
         }}
       >
         <Typography
@@ -126,6 +130,25 @@ export default function App() {
             fullWidth
             value={task}
             onChange={(e) => setTask(e.target.value)}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                "& fieldset": {
+                  borderColor: "white",
+                },
+                "&:hover fieldset": {
+                  borderColor: "white",
+                },
+                "&.Mui-focused fieldset": {
+                  borderColor: "white",
+                },
+              },
+              "& .MuiInputLabel-root": {
+                color: "white",
+              },
+              "& .MuiInputBase-input": {
+                color: "white",
+              }
+            }}
           />
           <Button
             variant="contained"
@@ -140,44 +163,112 @@ export default function App() {
           </Button>
         </Box>
 
-        <List>
-          {todos.map((todo) => (
-            <ListItem
-              key={todo.id}
-              sx={{
-                mb: 1,
-                borderRadius: "10px",
-                bgcolor: todo.done ? "#d0f0c0" : "#f0f0f0",
+        {/* Active Tasks Section */}
+        {activeTodos.length > 0 && (
+          <Box mb={4}>
+            <Typography 
+              variant="h6" 
+              sx={{ 
+                textAlign: "left", 
+                mb: 2, 
+                color: "rgba(238, 242, 247, 1)",
+                fontWeight: "bold"
               }}
-              secondaryAction={
-                <>
-                  <IconButton
-                    edge="end"
-                    color="success"
-                    onClick={() => toggleComplete(todo.id)}
-                  >
-                    <CheckCircle />
-                  </IconButton>
-                  <IconButton
-                    edge="end"
-                    color="error"
-                    onClick={() => handleDeleteClick(todo.id)}
-                  >
-                    <Delete />
-                  </IconButton>
-                </>
-              }
             >
-              <ListItemText
-                primary={todo.title}
-                sx={{
-                  textDecoration: todo.done ? "line-through" : "none",
-                  color: todo.done ? "gray" : "black",
-                }}
-              />
-            </ListItem>
-          ))}
-        </List>
+              Active Tasks ({activeTodos.length})
+            </Typography>
+            <List>
+              {activeTodos.map((todo) => (
+                <ListItem
+                  key={todo.id}
+                  sx={{
+                    mb: 1,
+                    borderRadius: "10px",
+                    bgcolor: "#f0f0f0",
+                  }}
+                  secondaryAction={
+                    <>
+                      <IconButton
+                        edge="end"
+                        color="success"
+                        onClick={() => toggleComplete(todo.id)}
+                      >
+                        <CheckCircle />
+                      </IconButton>
+                      <IconButton
+                        edge="end"
+                        color="error"
+                        onClick={() => handleDeleteClick(todo.id)}
+                      >
+                        <Delete />
+                      </IconButton>
+                    </>
+                  }
+                >
+                  <ListItemText
+                    primary={todo.title}
+                    sx={{
+                      color: "black",
+                    }}
+                  />
+                </ListItem>
+              ))}
+            </List>
+          </Box>
+        )}
+
+        {/* Completed Tasks Section */}
+        {completedTodos.length > 0 && (
+          <Box>
+            <Typography 
+              variant="h6" 
+              sx={{ 
+                textAlign: "left", 
+                mb: 2, 
+                color: "rgba(238, 242, 247, 1)",
+                fontWeight: "bold"
+              }}
+            >
+              Completed Tasks ({completedTodos.length})
+            </Typography>
+            <List>
+              {completedTodos.map((todo) => (
+                <ListItem
+                  key={todo.id}
+                  sx={{
+                    mb: 1,
+                    borderRadius: "10px",
+                    bgcolor: "#d0f0c0",
+                  }}
+                  secondaryAction={
+                    <IconButton
+                      edge="end"
+                      color="error"
+                      onClick={() => handleDeleteClick(todo.id)}
+                    >
+                      <Delete />
+                    </IconButton>
+                  }
+                >
+                  <ListItemText
+                    primary={todo.title}
+                    sx={{
+                      textDecoration: "line-through",
+                      color: "gray",
+                    }}
+                  />
+                </ListItem>
+              ))}
+            </List>
+          </Box>
+        )}
+
+        {/* Show message when no tasks */}
+        {todos.length === 0 && (
+          <Typography sx={{ color: "rgba(238, 242, 247, 0.7)", mt: 2 }}>
+            No tasks yet. Add a task to get started!
+          </Typography>
+        )}
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
